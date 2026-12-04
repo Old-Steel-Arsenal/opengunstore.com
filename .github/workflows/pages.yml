@@ -1,4 +1,4 @@
-# Builds opengunstore.com: the landing page from this repo, plus the docs at /docs/ built
+# Builds opengunstore.com: the landing page and the API reference (/api/) from this repo, plus the docs at /docs/ built
 # with MkDocs from Old-Steel-Arsenal/opengunstore@develop (mkdocs.yml + docs/ live there;
 # develop is that repo's default branch, so the docs follow merges, not releases).
 # Runs on a push here, by hand, and hourly; the hourly run deploys only when the
@@ -50,7 +50,7 @@ jobs:
         run: |
           mkdir -p out
           cp index.html favicon.svg robots.txt sitemap.xml out/
-          cp -r screenshots logos out/
+          cp -r screenshots logos api out/
           # Until the docs reach the product repo's develop, publish the landing page alone.
           if [ -f src/mkdocs.yml ]; then
             pip install -q -r src/docs/requirements.txt
