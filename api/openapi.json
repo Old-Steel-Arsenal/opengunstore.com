@@ -1,0 +1,4919 @@
+{
+  "components": {
+    "schemas": {
+      "CatalogHealthResponse": {
+        "properties": {
+          "catalog_version": {
+            "title": "Catalog Version",
+            "type": "string"
+          },
+          "contract_version": {
+            "default": "1.0",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "distributor": {
+            "title": "Distributor",
+            "type": "string"
+          },
+          "last_catalog_sync_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Catalog Sync At"
+          },
+          "last_quantity_sync_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Quantity Sync At"
+          },
+          "last_restrictions_sync_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Restrictions Sync At"
+          },
+          "offers_active": {
+            "title": "Offers Active",
+            "type": "integer"
+          },
+          "offers_total": {
+            "title": "Offers Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "distributor",
+          "last_catalog_sync_at",
+          "last_quantity_sync_at",
+          "last_restrictions_sync_at",
+          "catalog_version",
+          "offers_total",
+          "offers_active"
+        ],
+        "title": "CatalogHealthResponse",
+        "type": "object"
+      },
+      "CatalogProduct": {
+        "properties": {
+          "best_offer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductOffer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "This service's ranking (in stock, then cheapest, then distributor priority). Which offer ships is the client's decision."
+          },
+          "content_locked": {
+            "default": false,
+            "title": "Content Locked",
+            "type": "boolean"
+          },
+          "content_optimized": {
+            "default": false,
+            "description": "Any optimized field is set.",
+            "title": "Content Optimized",
+            "type": "boolean"
+          },
+          "content_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Source"
+          },
+          "description": {
+            "description": "The product title: the optimized one when set, else the distributor's (`original.description`).",
+            "title": "Description",
+            "type": "string"
+          },
+          "ffl_required": {
+            "title": "Ffl Required",
+            "type": "boolean"
+          },
+          "image_url": {
+            "title": "Image Url",
+            "type": "string"
+          },
+          "key": {
+            "description": "The UPC, or `<distributor>:<sku>` for an offer with no UPC (an orphan is its own product).",
+            "title": "Key",
+            "type": "string"
+          },
+          "long_description": {
+            "default": "",
+            "description": "The long description: the optimized one when set, else the distributor's (`original.long_description`).",
+            "title": "Long Description",
+            "type": "string"
+          },
+          "manufacturer": {
+            "title": "Manufacturer",
+            "type": "string"
+          },
+          "meta_description": {
+            "default": "",
+            "description": "Optimized search result snippet; empty when none.",
+            "title": "Meta Description",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "offers": {
+            "description": "Every live (not Deleted) offer on the product, discontinued ones included and flagged.",
+            "items": {
+              "$ref": "#/components/schemas/ProductOffer"
+            },
+            "title": "Offers",
+            "type": "array"
+          },
+          "original": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OriginalCopy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "short_description": {
+            "default": "",
+            "description": "Optimized short description; empty when none (distributors have no such field).",
+            "title": "Short Description",
+            "type": "string"
+          },
+          "total_qty": {
+            "default": 0,
+            "description": "Units on hand across every distributor: the sum of the current (not discontinued) offers' qty. Raw distributor counts — a client's own buffers and exclusions are its to apply.",
+            "title": "Total Qty",
+            "type": "integer"
+          },
+          "upc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upc"
+          }
+        },
+        "required": [
+          "description",
+          "key",
+          "upc",
+          "manufacturer",
+          "model",
+          "image_url",
+          "ffl_required",
+          "offers"
+        ],
+        "title": "CatalogProduct",
+        "type": "object"
+      },
+      "CatalogSearchRequest": {
+        "properties": {
+          "distributor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Scope results to one distributor_code (e.g. 'rsr'); omit to search across every distributor.",
+            "title": "Distributor"
+          },
+          "include_removed": {
+            "default": false,
+            "description": "Archive lookup: also match offers the distributor has removed (status_flag 'Deleted'). Discontinued and out-of-stock rows are searchable regardless. Default false keeps the purchasing typeahead clean. Not a strict superset of the default results: removed rows compete for the same scan budget and FTS candidate cap, so narrow broad queries with a second word.",
+            "title": "Include Removed",
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 10,
+            "maximum": 50,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "q": {
+            "minLength": 1,
+            "title": "Q",
+            "type": "string"
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "title": "CatalogSearchRequest",
+        "type": "object"
+      },
+      "CatalogSearchResponse": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ProductHit"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "title": "CatalogSearchResponse",
+        "type": "object"
+      },
+      "ChangesResponse": {
+        "properties": {
+          "cursor": {
+            "title": "Cursor",
+            "type": "integer"
+          },
+          "more": {
+            "title": "More",
+            "type": "boolean"
+          },
+          "skus": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skus",
+            "type": "array"
+          }
+        },
+        "required": [
+          "skus",
+          "cursor",
+          "more"
+        ],
+        "title": "ChangesResponse",
+        "type": "object"
+      },
+      "CostChange": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "cost": {
+            "title": "Cost",
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "baseline",
+              "change"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "previous_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Cost"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "cost",
+          "previous_cost",
+          "amount",
+          "kind",
+          "source"
+        ],
+        "title": "CostChange",
+        "type": "object"
+      },
+      "CostPoint": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "cost": {
+            "title": "Cost",
+            "type": "number"
+          }
+        },
+        "required": [
+          "at",
+          "cost"
+        ],
+        "title": "CostPoint",
+        "type": "object"
+      },
+      "CostSegment": {
+        "properties": {
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/CostPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "points"
+        ],
+        "title": "CostSegment",
+        "type": "object"
+      },
+      "CostSeries": {
+        "properties": {
+          "change_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Amount"
+          },
+          "change_comparable": {
+            "title": "Change Comparable",
+            "type": "boolean"
+          },
+          "change_count": {
+            "title": "Change Count",
+            "type": "integer"
+          },
+          "change_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Percent"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/CostChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "distributor": {
+            "title": "Distributor",
+            "type": "string"
+          },
+          "distributor_name": {
+            "title": "Distributor Name",
+            "type": "string"
+          },
+          "first_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Cost"
+          },
+          "first_observed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Observed At"
+          },
+          "gap_count": {
+            "title": "Gap Count",
+            "type": "integer"
+          },
+          "high_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High Cost"
+          },
+          "last_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Cost"
+          },
+          "last_observed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Observed At"
+          },
+          "low_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low Cost"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sample_count": {
+            "title": "Sample Count",
+            "type": "integer"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/CostSegment"
+            },
+            "title": "Segments",
+            "type": "array"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "no_data",
+              "fresh",
+              "stale",
+              "incomplete"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "upc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upc"
+          }
+        },
+        "required": [
+          "distributor",
+          "distributor_name",
+          "sku",
+          "upc",
+          "name",
+          "state",
+          "segments",
+          "changes",
+          "sample_count",
+          "change_count",
+          "gap_count",
+          "first_observed_at",
+          "last_observed_at",
+          "first_cost",
+          "last_cost",
+          "low_cost",
+          "high_cost",
+          "change_comparable",
+          "change_amount",
+          "change_percent"
+        ],
+        "title": "CostSeries",
+        "type": "object"
+      },
+      "CostTrendResponse": {
+        "properties": {
+          "currency": {
+            "const": "USD",
+            "title": "Currency",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/CostSeries"
+            },
+            "title": "Series",
+            "type": "array"
+          },
+          "series_truncated": {
+            "title": "Series Truncated",
+            "type": "boolean"
+          },
+          "server_time": {
+            "format": "date-time",
+            "title": "Server Time",
+            "type": "string"
+          },
+          "upc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upc"
+          },
+          "window_days": {
+            "description": "0 means all retained history; otherwise a 1..3650 day window.",
+            "title": "Window Days",
+            "type": "integer"
+          },
+          "window_start": {
+            "format": "date-time",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "upc",
+          "name",
+          "window_days",
+          "window_start",
+          "server_time",
+          "currency",
+          "series",
+          "series_truncated"
+        ],
+        "title": "CostTrendResponse",
+        "type": "object"
+      },
+      "FflDetailResponse": {
+        "properties": {
+          "distance_miles": {
+            "description": "Miles from the search ZIP centroid; 0.0 in text-only searches.",
+            "title": "Distance Miles",
+            "type": "number"
+          },
+          "expiration_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The monthly listing's 2-char expiration CODE — not a date. Use verify for the real expiry date.",
+            "title": "Expiration Date"
+          },
+          "license_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License Name"
+          },
+          "license_number": {
+            "description": "Canonical 6-segment licence number with the real expiration code in segment 5.",
+            "title": "License Number",
+            "type": "string"
+          },
+          "mailing_city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mailing City"
+          },
+          "mailing_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mailing State"
+          },
+          "mailing_street": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mailing Street"
+          },
+          "mailing_zip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mailing Zip"
+          },
+          "premise_city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Premise City"
+          },
+          "premise_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Premise State"
+          },
+          "premise_street": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Premise Street"
+          },
+          "premise_zip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Premise Zip"
+          },
+          "trade_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Name"
+          },
+          "type_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "2-digit FFL type (segment 4).",
+            "title": "Type Code"
+          },
+          "voice_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Phone"
+          }
+        },
+        "required": [
+          "license_number",
+          "type_code",
+          "expiration_date",
+          "license_name",
+          "trade_name",
+          "premise_street",
+          "premise_city",
+          "premise_state",
+          "premise_zip",
+          "voice_phone",
+          "distance_miles"
+        ],
+        "title": "FflDetailResponse",
+        "type": "object"
+      },
+      "FflResult": {
+        "properties": {
+          "distance_miles": {
+            "description": "Miles from the search ZIP centroid; 0.0 in text-only searches.",
+            "title": "Distance Miles",
+            "type": "number"
+          },
+          "expiration_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The monthly listing's 2-char expiration CODE — not a date. Use verify for the real expiry date.",
+            "title": "Expiration Date"
+          },
+          "license_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License Name"
+          },
+          "license_number": {
+            "description": "Canonical 6-segment licence number with the real expiration code in segment 5.",
+            "title": "License Number",
+            "type": "string"
+          },
+          "premise_city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Premise City"
+          },
+          "premise_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Premise State"
+          },
+          "premise_street": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Premise Street"
+          },
+          "premise_zip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Premise Zip"
+          },
+          "trade_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Name"
+          },
+          "type_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "2-digit FFL type (segment 4).",
+            "title": "Type Code"
+          },
+          "voice_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Phone"
+          }
+        },
+        "required": [
+          "license_number",
+          "type_code",
+          "expiration_date",
+          "license_name",
+          "trade_name",
+          "premise_street",
+          "premise_city",
+          "premise_state",
+          "premise_zip",
+          "voice_phone",
+          "distance_miles"
+        ],
+        "title": "FflResult",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "InventoryEvent": {
+        "properties": {
+          "baseline": {
+            "description": "No delta may be inferred across this observation.",
+            "title": "Baseline",
+            "type": "boolean"
+          },
+          "discontinued": {
+            "title": "Discontinued",
+            "type": "boolean"
+          },
+          "distributor_code": {
+            "title": "Distributor Code",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "metric": {
+            "enum": [
+              "qty",
+              "cost"
+            ],
+            "title": "Metric",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "previous_observed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Observed At"
+          },
+          "previous_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Value"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "integer"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status_flag": {
+            "title": "Status Flag",
+            "type": "string"
+          },
+          "upc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upc"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "run_id",
+          "distributor_code",
+          "sku",
+          "metric",
+          "upc",
+          "value",
+          "previous_value",
+          "observed_at",
+          "previous_observed_at",
+          "baseline",
+          "status_flag",
+          "discontinued",
+          "source"
+        ],
+        "title": "InventoryEvent",
+        "type": "object"
+      },
+      "InventoryHistoryResponse": {
+        "properties": {
+          "distributor": {
+            "title": "Distributor",
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "last_observed": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryLastObserved"
+            },
+            "title": "Last Observed",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "server_time": {
+            "format": "date-time",
+            "title": "Server Time",
+            "type": "string"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "distributor",
+          "sku",
+          "server_time",
+          "window_days",
+          "events",
+          "has_more",
+          "next_cursor",
+          "last_observed"
+        ],
+        "title": "InventoryHistoryResponse",
+        "type": "object"
+      },
+      "InventoryLastObserved": {
+        "properties": {
+          "metric": {
+            "enum": [
+              "qty",
+              "cost"
+            ],
+            "title": "Metric",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "observed_at"
+        ],
+        "title": "InventoryLastObserved",
+        "type": "object"
+      },
+      "InventoryObservation": {
+        "properties": {
+          "last_observed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Observed At"
+          },
+          "metric": {
+            "enum": [
+              "qty",
+              "cost"
+            ],
+            "title": "Metric",
+            "type": "string"
+          },
+          "sampled_count": {
+            "title": "Sampled Count",
+            "type": "integer"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "state": {
+            "enum": [
+              "never_sampled",
+              "empty_sample",
+              "stale",
+              "fresh"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "last_observed_at",
+          "started_at",
+          "sampled_count",
+          "state"
+        ],
+        "title": "InventoryObservation",
+        "type": "object"
+      },
+      "InventorySignal": {
+        "properties": {
+          "amount": {
+            "description": "Observed depletion units or cost decrease in USD; not sales.",
+            "title": "Amount",
+            "type": "number"
+          },
+          "current_value": {
+            "title": "Current Value",
+            "type": "number"
+          },
+          "last_at": {
+            "format": "date-time",
+            "title": "Last At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "observed_hours": {
+            "title": "Observed Hours",
+            "type": "number"
+          },
+          "reference_at": {
+            "format": "date-time",
+            "title": "Reference At",
+            "type": "string"
+          },
+          "reference_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Value"
+          },
+          "score": {
+            "description": "Stockout: estimated cover days. Other lists: percent decline.",
+            "title": "Score",
+            "type": "number"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "upc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upc"
+          }
+        },
+        "required": [
+          "sku",
+          "upc",
+          "name",
+          "current_value",
+          "amount",
+          "score",
+          "observed_hours",
+          "last_at",
+          "reference_at",
+          "reference_value"
+        ],
+        "title": "InventorySignal",
+        "type": "object"
+      },
+      "InventorySignalsResponse": {
+        "properties": {
+          "cost_drop": {
+            "items": {
+              "$ref": "#/components/schemas/InventorySignal"
+            },
+            "title": "Cost Drop",
+            "type": "array"
+          },
+          "distributor": {
+            "title": "Distributor",
+            "type": "string"
+          },
+          "fast_depletion": {
+            "items": {
+              "$ref": "#/components/schemas/InventorySignal"
+            },
+            "title": "Fast Depletion",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryObservation"
+            },
+            "title": "Observations",
+            "type": "array"
+          },
+          "server_time": {
+            "format": "date-time",
+            "title": "Server Time",
+            "type": "string"
+          },
+          "stockout": {
+            "items": {
+              "$ref": "#/components/schemas/InventorySignal"
+            },
+            "title": "Stockout",
+            "type": "array"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "distributor",
+          "server_time",
+          "window_days",
+          "observations",
+          "stockout",
+          "fast_depletion",
+          "cost_drop"
+        ],
+        "title": "InventorySignalsResponse",
+        "type": "object"
+      },
+      "ItemResponse": {
+        "properties": {
+          "best_offer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OfferFull"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The offer the merge rule would buy from right now: in-stock first, then lowest cost, ties to the lower content_priority distributor (rsr wins), then sku. None only when the product has no offers at all."
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/OfferFull"
+            },
+            "title": "Offers",
+            "type": "array"
+          },
+          "product": {
+            "$ref": "#/components/schemas/ProductOut"
+          }
+        },
+        "required": [
+          "product",
+          "offers"
+        ],
+        "title": "ItemResponse",
+        "type": "object"
+      },
+      "OfferFull": {
+        "properties": {
+          "caliber": {
+            "title": "Caliber",
+            "type": "string"
+          },
+          "cost": {
+            "title": "Cost",
+            "type": "number"
+          },
+          "department": {
+            "title": "Department",
+            "type": "string"
+          },
+          "discontinued": {
+            "title": "Discontinued",
+            "type": "boolean"
+          },
+          "distributor": {
+            "title": "Distributor",
+            "type": "string"
+          },
+          "dropship_blocked": {
+            "title": "Dropship Blocked",
+            "type": "boolean"
+          },
+          "ffl_required": {
+            "title": "Ffl Required",
+            "type": "boolean"
+          },
+          "image_name": {
+            "title": "Image Name",
+            "type": "string"
+          },
+          "image_url": {
+            "title": "Image Url",
+            "type": "string"
+          },
+          "image_url_hires": {
+            "title": "Image Url Hires",
+            "type": "string"
+          },
+          "long_description": {
+            "title": "Long Description",
+            "type": "string"
+          },
+          "manufacturer": {
+            "title": "Manufacturer",
+            "type": "string"
+          },
+          "map": {
+            "title": "Map",
+            "type": "number"
+          },
+          "map_policy": {
+            "default": "",
+            "description": "Manufacturer price-policy mark when the distributor ships one (ss: 'M' = enforceable MAP, 'U' = suggested MSRP, '' = no policy — render '' as 'no policy', never as MAP $0). Always '' for rsr.",
+            "title": "Map Policy",
+            "type": "string"
+          },
+          "mfg_number": {
+            "title": "Mfg Number",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "msrp": {
+            "title": "Msrp",
+            "type": "number"
+          },
+          "product_class": {
+            "description": "Handgun / Long Gun / Other Firearm / Ammunition / Accessory, from this distributor's own department code — the one class table; a client keeps none of its own.",
+            "title": "Product Class",
+            "type": "string"
+          },
+          "prop65": {
+            "title": "Prop65",
+            "type": "boolean"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "ships_ground_only": {
+            "title": "Ships Ground Only",
+            "type": "boolean"
+          },
+          "short_description": {
+            "title": "Short Description",
+            "type": "string"
+          },
+          "signature_required": {
+            "title": "Signature Required",
+            "type": "boolean"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "status_flag": {
+            "title": "Status Flag",
+            "type": "string"
+          },
+          "upc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upc"
+          },
+          "vendor_approval_required": {
+            "title": "Vendor Approval Required",
+            "type": "boolean"
+          },
+          "weight_lb": {
+            "title": "Weight Lb",
+            "type": "number"
+          }
+        },
+        "required": [
+          "distributor",
+          "sku",
+          "upc",
+          "manufacturer",
+          "model",
+          "department",
+          "cost",
+          "map",
+          "msrp",
+          "qty",
+          "ffl_required",
+          "dropship_blocked",
+          "vendor_approval_required",
+          "image_url",
+          "discontinued",
+          "status_flag",
+          "short_description",
+          "product_class",
+          "mfg_number",
+          "caliber",
+          "long_description",
+          "image_name",
+          "image_url_hires",
+          "weight_lb",
+          "prop65",
+          "ships_ground_only",
+          "signature_required"
+        ],
+        "title": "OfferFull",
+        "type": "object"
+      },
+      "OfferOut": {
+        "properties": {
+          "cost": {
+            "title": "Cost",
+            "type": "number"
+          },
+          "department": {
+            "title": "Department",
+            "type": "string"
+          },
+          "discontinued": {
+            "title": "Discontinued",
+            "type": "boolean"
+          },
+          "distributor": {
+            "title": "Distributor",
+            "type": "string"
+          },
+          "dropship_blocked": {
+            "title": "Dropship Blocked",
+            "type": "boolean"
+          },
+          "ffl_required": {
+            "title": "Ffl Required",
+            "type": "boolean"
+          },
+          "image_url": {
+            "title": "Image Url",
+            "type": "string"
+          },
+          "manufacturer": {
+            "title": "Manufacturer",
+            "type": "string"
+          },
+          "map": {
+            "title": "Map",
+            "type": "number"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "msrp": {
+            "title": "Msrp",
+            "type": "number"
+          },
+          "product_class": {
+            "description": "Handgun / Long Gun / Other Firearm / Ammunition / Accessory, from this distributor's own department code — the one class table; a client keeps none of its own.",
+            "title": "Product Class",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "short_description": {
+            "title": "Short Description",
+            "type": "string"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "status_flag": {
+            "title": "Status Flag",
+            "type": "string"
+          },
+          "upc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upc"
+          },
+          "vendor_approval_required": {
+            "title": "Vendor Approval Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "distributor",
+          "sku",
+          "upc",
+          "manufacturer",
+          "model",
+          "department",
+          "cost",
+          "map",
+          "msrp",
+          "qty",
+          "ffl_required",
+          "dropship_blocked",
+          "vendor_approval_required",
+          "image_url",
+          "discontinued",
+          "status_flag",
+          "short_description",
+          "product_class"
+        ],
+        "title": "OfferOut",
+        "type": "object"
+      },
+      "OffersFullResponse": {
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/OfferFull"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows",
+          "cursor"
+        ],
+        "title": "OffersFullResponse",
+        "type": "object"
+      },
+      "OffersSkuResponse": {
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor"
+          },
+          "skus": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skus",
+            "type": "array"
+          }
+        },
+        "required": [
+          "skus",
+          "cursor"
+        ],
+        "title": "OffersSkuResponse",
+        "type": "object"
+      },
+      "OriginalCopy": {
+        "properties": {
+          "description": {
+            "description": "The distributor's title (the merged short description), whatever is served.",
+            "title": "Description",
+            "type": "string"
+          },
+          "long_description": {
+            "description": "The distributor's long copy (the best offer in merge order that has any; the content bench's own when locked).",
+            "title": "Long Description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "long_description"
+        ],
+        "title": "OriginalCopy",
+        "type": "object"
+      },
+      "ProductChangesResponse": {
+        "properties": {
+          "cursor": {
+            "description": "One sequence number per distributor (`rsr:120;ss:95`) — pass it back as `since`.",
+            "title": "Cursor",
+            "type": "string"
+          },
+          "keys": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Keys",
+            "type": "array"
+          },
+          "more": {
+            "title": "More",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "keys",
+          "cursor",
+          "more"
+        ],
+        "title": "ProductChangesResponse",
+        "type": "object"
+      },
+      "ProductFacet": {
+        "properties": {
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "distributor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distributor"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "products": {
+            "title": "Products",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "products"
+        ],
+        "title": "ProductFacet",
+        "type": "object"
+      },
+      "ProductFacetsResponse": {
+        "properties": {
+          "brands": {
+            "items": {
+              "$ref": "#/components/schemas/ProductFacet"
+            },
+            "title": "Brands",
+            "type": "array"
+          },
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/ProductFacet"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/ProductFacet"
+            },
+            "title": "Departments",
+            "type": "array"
+          }
+        },
+        "required": [
+          "brands",
+          "classes",
+          "departments"
+        ],
+        "title": "ProductFacetsResponse",
+        "type": "object"
+      },
+      "ProductHit": {
+        "properties": {
+          "best_offer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OfferOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The offer the merge rule would buy from right now. Deleted offers never qualify, so this is null only for hits that exist purely of Deleted rows — reachable only with include_removed=true; the default population always has one."
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "ffl_required": {
+            "title": "Ffl Required",
+            "type": "boolean"
+          },
+          "image_url": {
+            "title": "Image Url",
+            "type": "string"
+          },
+          "manufacturer": {
+            "title": "Manufacturer",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/OfferOut"
+            },
+            "title": "Offers",
+            "type": "array"
+          },
+          "upc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upc"
+          }
+        },
+        "required": [
+          "upc",
+          "manufacturer",
+          "model",
+          "description",
+          "image_url",
+          "ffl_required",
+          "offers"
+        ],
+        "title": "ProductHit",
+        "type": "object"
+      },
+      "ProductOffer": {
+        "properties": {
+          "brand_key": {
+            "description": "The brand folded for matching: case, punctuation and '&' vs 'and' ignored, spelling kept ('s and w' ≠ 'smith and wesson') except for the brand synonyms the service keeps ('holosun technologies' → 'holosun').",
+            "title": "Brand Key",
+            "type": "string"
+          },
+          "caliber": {
+            "title": "Caliber",
+            "type": "string"
+          },
+          "cost": {
+            "title": "Cost",
+            "type": "number"
+          },
+          "department": {
+            "title": "Department",
+            "type": "string"
+          },
+          "discontinued": {
+            "title": "Discontinued",
+            "type": "boolean"
+          },
+          "distributor": {
+            "title": "Distributor",
+            "type": "string"
+          },
+          "dropship_blocked": {
+            "title": "Dropship Blocked",
+            "type": "boolean"
+          },
+          "ffl_required": {
+            "title": "Ffl Required",
+            "type": "boolean"
+          },
+          "image_name": {
+            "title": "Image Name",
+            "type": "string"
+          },
+          "image_url": {
+            "title": "Image Url",
+            "type": "string"
+          },
+          "image_url_hires": {
+            "title": "Image Url Hires",
+            "type": "string"
+          },
+          "long_description": {
+            "title": "Long Description",
+            "type": "string"
+          },
+          "manufacturer": {
+            "title": "Manufacturer",
+            "type": "string"
+          },
+          "map": {
+            "title": "Map",
+            "type": "number"
+          },
+          "map_policy": {
+            "default": "",
+            "description": "Manufacturer price-policy mark when the distributor ships one (ss: 'M' = enforceable MAP, 'U' = suggested MSRP, '' = no policy — render '' as 'no policy', never as MAP $0). Always '' for rsr.",
+            "title": "Map Policy",
+            "type": "string"
+          },
+          "mfg_number": {
+            "title": "Mfg Number",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "msrp": {
+            "title": "Msrp",
+            "type": "number"
+          },
+          "product_class": {
+            "description": "Handgun / Long Gun / Other Firearm / Ammunition / Accessory, from this distributor's own department code — the one class table; a client keeps none of its own.",
+            "title": "Product Class",
+            "type": "string"
+          },
+          "product_key": {
+            "title": "Product Key",
+            "type": "string"
+          },
+          "prop65": {
+            "title": "Prop65",
+            "type": "boolean"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "qty_updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qty Updated At"
+          },
+          "ships_ground_only": {
+            "title": "Ships Ground Only",
+            "type": "boolean"
+          },
+          "short_description": {
+            "title": "Short Description",
+            "type": "string"
+          },
+          "signature_required": {
+            "title": "Signature Required",
+            "type": "boolean"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "status_flag": {
+            "title": "Status Flag",
+            "type": "string"
+          },
+          "upc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upc"
+          },
+          "vendor_approval_required": {
+            "title": "Vendor Approval Required",
+            "type": "boolean"
+          },
+          "weight_lb": {
+            "title": "Weight Lb",
+            "type": "number"
+          }
+        },
+        "required": [
+          "distributor",
+          "sku",
+          "upc",
+          "manufacturer",
+          "model",
+          "department",
+          "cost",
+          "map",
+          "msrp",
+          "qty",
+          "ffl_required",
+          "dropship_blocked",
+          "vendor_approval_required",
+          "image_url",
+          "discontinued",
+          "status_flag",
+          "short_description",
+          "product_class",
+          "mfg_number",
+          "caliber",
+          "long_description",
+          "image_name",
+          "image_url_hires",
+          "weight_lb",
+          "prop65",
+          "ships_ground_only",
+          "signature_required",
+          "product_key",
+          "brand_key"
+        ],
+        "title": "ProductOffer",
+        "type": "object"
+      },
+      "ProductOut": {
+        "properties": {
+          "content_locked": {
+            "title": "Content Locked",
+            "type": "boolean"
+          },
+          "content_optimized": {
+            "default": false,
+            "description": "Any optimized field is set.",
+            "title": "Content Optimized",
+            "type": "boolean"
+          },
+          "content_source": {
+            "title": "Content Source",
+            "type": "string"
+          },
+          "description": {
+            "description": "The product title: the optimized one when set, else the distributor's (`original.description`).",
+            "title": "Description",
+            "type": "string"
+          },
+          "ffl_required": {
+            "title": "Ffl Required",
+            "type": "boolean"
+          },
+          "image_url": {
+            "title": "Image Url",
+            "type": "string"
+          },
+          "long_description": {
+            "default": "",
+            "description": "The long description: the optimized one when set, else the distributor's (`original.long_description`).",
+            "title": "Long Description",
+            "type": "string"
+          },
+          "manufacturer": {
+            "description": "The brand's name: every feed spelling of one brand (e.g. 'Holosun Technologies') is served as it.",
+            "title": "Manufacturer",
+            "type": "string"
+          },
+          "meta_description": {
+            "default": "",
+            "description": "Optimized search result snippet; empty when none.",
+            "title": "Meta Description",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "original": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OriginalCopy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "short_description": {
+            "default": "",
+            "description": "Optimized short description; empty when none (distributors have no such field).",
+            "title": "Short Description",
+            "type": "string"
+          },
+          "upc": {
+            "title": "Upc",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "upc",
+          "manufacturer",
+          "model",
+          "image_url",
+          "ffl_required",
+          "content_source",
+          "content_locked"
+        ],
+        "title": "ProductOut",
+        "type": "object"
+      },
+      "ProductsBatchRequest": {
+        "properties": {
+          "keys": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Keys",
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "ProductsBatchRequest",
+        "type": "object"
+      },
+      "ProductsBatchResponse": {
+        "properties": {
+          "keys": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Requested key → the key it was normalised to, for the ones that changed (a 13-digit UPC with a leading zero is the 12-digit UPC-A).",
+            "title": "Keys",
+            "type": "object"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogProduct"
+            },
+            "title": "Products",
+            "type": "array"
+          }
+        },
+        "required": [
+          "products",
+          "keys"
+        ],
+        "title": "ProductsBatchResponse",
+        "type": "object"
+      },
+      "ProductsResponse": {
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`sort=key` only: pass back as `cursor` for the next page; null on the last page.",
+            "title": "Cursor"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogProduct"
+            },
+            "title": "Products",
+            "type": "array"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Matching products, when `count=true`.",
+            "title": "Total"
+          }
+        },
+        "required": [
+          "products"
+        ],
+        "title": "ProductsResponse",
+        "type": "object"
+      },
+      "RestrictionsResponse": {
+        "properties": {
+          "entries": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "entry_count": {
+            "title": "Entry Count",
+            "type": "integer"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sku",
+          "entries",
+          "entry_count"
+        ],
+        "title": "RestrictionsResponse",
+        "type": "object"
+      },
+      "RowsRequest": {
+        "properties": {
+          "distributor": {
+            "title": "Distributor",
+            "type": "string"
+          },
+          "skus": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Skus",
+            "type": "array"
+          }
+        },
+        "required": [
+          "distributor",
+          "skus"
+        ],
+        "title": "RowsRequest",
+        "type": "object"
+      },
+      "RowsResponse": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/OfferFull"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "title": "RowsResponse",
+        "type": "object"
+      },
+      "SearchRequest": {
+        "properties": {
+          "license_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Full licence number; matched on stable identity (any expiration code resolves).",
+            "title": "License Number"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Licensee/trade name filter (substring + fuzzy).",
+            "title": "Name"
+          },
+          "radius_miles": {
+            "default": 50,
+            "description": "Geo radius in miles; ignored without a zip.",
+            "exclusiveMinimum": 0,
+            "maximum": 3000,
+            "title": "Radius Miles",
+            "type": "number"
+          },
+          "types": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "2-digit FFL type codes; defaults to the dealer-ish set 01,02,07,08,09,10,11.",
+            "title": "Types"
+          },
+          "zip": {
+            "anyOf": [
+              {
+                "maxLength": 5,
+                "minLength": 5,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "5-digit ZIP for geo search; omit for text-only search.",
+            "title": "Zip"
+          }
+        },
+        "title": "SearchRequest",
+        "type": "object"
+      },
+      "SearchResponse": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/FflResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "stale": {
+            "default": false,
+            "description": "Mirrors /v1/sync/status staleness at response time.",
+            "title": "Stale",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "title": "SearchResponse",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VerifyRequest": {
+        "properties": {
+          "force": {
+            "default": false,
+            "title": "Force",
+            "type": "boolean"
+          }
+        },
+        "title": "VerifyRequest",
+        "type": "object"
+      },
+      "VerifyResponse": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Premise address as one flat string.",
+            "title": "Address"
+          },
+          "cached": {
+            "description": "True when served from the shared cache (no ATF call, no budget spent).",
+            "title": "Cached",
+            "type": "boolean"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Real expiration date from ATF (unlike the listing's 2-char code).",
+            "title": "Expiry Date"
+          },
+          "fetched_at": {
+            "description": "When this answer was fetched from ATF (UTC).",
+            "format": "date-time",
+            "title": "Fetched At",
+            "type": "string"
+          },
+          "ffl_number": {
+            "description": "Licence number as submitted.",
+            "title": "Ffl Number",
+            "type": "string"
+          },
+          "found": {
+            "title": "Found",
+            "type": "boolean"
+          },
+          "license_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "e.g. '01 - Dealer in Firearms…' (derived from the licence number; EZ Check doesn't return it).",
+            "title": "License Type"
+          },
+          "licensee_dba": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Trade/DBA name, if any.",
+            "title": "Licensee Dba"
+          },
+          "licensee_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licensee Name"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "status": {
+            "description": "'Verified' | 'Expired' | 'NotFound'.",
+            "title": "Status",
+            "type": "string"
+          },
+          "street": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Parsed premise street line.",
+            "title": "Street"
+          },
+          "street2": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unit/suite line when present.",
+            "title": "Street2"
+          },
+          "zip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zip"
+          }
+        },
+        "required": [
+          "ffl_number",
+          "found",
+          "status",
+          "licensee_name",
+          "licensee_dba",
+          "license_type",
+          "expiry_date",
+          "address",
+          "street",
+          "street2",
+          "city",
+          "state",
+          "zip",
+          "fetched_at",
+          "cached"
+        ],
+        "title": "VerifyResponse",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "ClientId": {
+        "in": "header",
+        "name": "x-client-id",
+        "type": "apiKey"
+      },
+      "Signature": {
+        "in": "header",
+        "name": "x-signature",
+        "type": "apiKey"
+      },
+      "Timestamp": {
+        "in": "header",
+        "name": "x-timestamp",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "name": "OpenGunstore",
+      "url": "https://opengunstore.com/"
+    },
+    "description": "ATF FFL licensee data and a multi-distributor firearms catalog over JSON/HTTPS.\n\n**Base URL:** `https://api.oldsteelarsenal.com`\n\n# Getting started\n\nAccess is by application: [request an API key](https://allalphaarmory.com/data-api/#request-access). We issue a **client id** and a **secret**, plus the scopes your agreement covers:\n\n| Scope | Gives you |\n|---|---|\n| `ffl:read` | `/v1/ffl/search`, `/v1/ffl/{license}`: national licensee listing |\n| `ffl:verify` | `/v1/ffl/{license}/verify`: live check against ATF eZ Check |\n| `catalog:read` | `/v1/catalog/*`: products, offers, facets, changes, inventory and cost history |\n\nKeep the secret server-side. Never ship it in a browser or mobile app.\n\nCatalog endpoints expose a change cursor: fetch once, then ask only for what changed since your last cursor. Cursors never expire.\n\n# Authentication\n\nEvery `/v1/*` request carries three headers:\n\n| Header | Value |\n|---|---|\n| `x-client-id` | your client id |\n| `x-timestamp` | current unix time in seconds (±300 s of server time) |\n| `x-signature` | hex HMAC-SHA256 of the message below, keyed with your secret |\n\n```\nmessage   = client_id + timestamp + METHOD + path + raw_body\nsignature = hex( hmac_sha256( secret, message ) )\n```\n\n- `METHOD` is uppercase. `path` is the URL path only: no host, no query string. URL-encode path segments before signing, exactly as sent.\n- `raw_body` is the exact bytes you send (empty for `GET`). Serialize JSON once and sign those bytes; re-serializing can reorder keys and break the signature.\n- The query string is not signed; it is protected by TLS.\n\nWhen we rotate your secret, the previous one keeps working for 24 hours.\n\n## Python\n\n```python\nimport hashlib, hmac, json, time, urllib.request\n\nBASE, CID, SECRET = \"https://api.oldsteelarsenal.com\", \"my-client\", \"…\"\n\ndef call(method: str, path: str, payload: dict | None = None):\n    body = b\"\" if payload is None else json.dumps(payload).encode()\n    ts = str(int(time.time()))\n    sig = hmac.new(SECRET.encode(), f\"{CID}{ts}{method}{path}\".encode() + body,\n                   hashlib.sha256).hexdigest()\n    req = urllib.request.Request(BASE + path, data=body or None, method=method,\n        headers={\"x-client-id\": CID, \"x-timestamp\": ts, \"x-signature\": sig,\n                 \"content-type\": \"application/json\"})\n    with urllib.request.urlopen(req, timeout=20) as r:\n        return json.load(r)\n\ncall(\"POST\", \"/v1/ffl/search\", {\"zip\": \"76648\", \"radius_miles\": 25})\n```\n\n## Node.js\n\n```js\nimport { createHmac } from 'node:crypto'\n\nconst BASE = 'https://api.oldsteelarsenal.com', CID = 'my-client', SECRET = '…'\n\nexport async function call(method, path, payload) {\n  const body = payload === undefined ? '' : JSON.stringify(payload)\n  const ts = String(Math.floor(Date.now() / 1000))\n  const sig = createHmac('sha256', SECRET).update(CID + ts + method + path + body).digest('hex')\n  const r = await fetch(BASE + path, {\n    method, body: body || undefined,\n    headers: { 'x-client-id': CID, 'x-timestamp': ts, 'x-signature': sig, 'content-type': 'application/json' },\n  })\n  if (!r.ok) throw new Error(`${r.status} ${await r.text()}`)\n  return r.json()\n}\n```\n\n# Errors\n\n| Code | Meaning | What to do |\n|---|---|---|\n| 401 | Authentication failed: missing headers, unknown or disabled client, bad signature, or timestamp outside ±300 s | Fix signing; check your server clock |\n| 401 `tenant suspended` | Your account is stopped; the credential itself is fine | Contact us |\n| 403 | Authenticated, but your client lacks the endpoint's scope | Ask us to add the scope |\n| 404 | ZIP, license or UPC not found | Treat as no result |\n| 422 | Invalid or empty request | Fix the request |\n| 429 | Live verification budget exhausted (`verify` only); `detail` names the tier | Back off; use your cached answer |\n| 502 | ATF upstream failure (`verify` only) | Use your cached answer; retry later |\n\nEvery response carries an `X-Request-ID` header. Include it when you contact us about a failed call.\n\nTime out after a few seconds, fall back to your last cached answer, and never block a checkout or sale on a lookup.\n",
+    "title": "OpenGunstore API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/catalog/changes": {
+      "get": {
+        "description": "Every real offer change (content, qty, discontinued) bumps a global sequence. Pass the last cursor you saw (0 on first call); you get the changed SKUs and a new cursor. Cursors never expire. This is the POS 15-min listing sync driver. Scope: `catalog:read`.",
+        "operationId": "get_changes_v1_catalog_changes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "distributor",
+            "required": true,
+            "schema": {
+              "title": "Distributor",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "Since",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 5000,
+              "maximum": 5000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "Change cursor — SKUs changed since a sequence number",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/health": {
+      "get": {
+        "description": "Last successful ingest per feed (from sync_runs), the catalog version token (= last catalog ingest time, cache key material), and row counts. The POS watchdog reads `last_quantity_sync_at` as the feed heartbeat. Scope: `catalog:read`.",
+        "operationId": "get_health_v1_catalog_health_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "distributor",
+            "required": false,
+            "schema": {
+              "default": "rsr",
+              "title": "Distributor",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogHealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "Feed heartbeat + catalog version",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/inventory/cost-trend": {
+      "get": {
+        "description": "Search products using POST /v1/catalog/search, then provide either upc (optionally distributor and sku to narrow the identity) or distributor + sku. A SKU filter always requires distributor. Each supplier SKU remains a separate series. Points are actual cost samples, with unchanged intervals compressed; baseline resets and missing coverage split segments. No retail prices or extrapolation. Up to 12 series; series_truncated signals more variants. days=0 selects all retained history; 1..3650 selects a rolling window. Large windows return 422 instead of silently losing points. Scope: catalog:read.",
+        "operationId": "cost_trend_v1_catalog_inventory_cost_trend_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "upc",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 14,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Upc"
+            }
+          },
+          {
+            "in": "query",
+            "name": "distributor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z0-9_]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Distributor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sku",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sku"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 3650,
+              "minimum": 0,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostTrendResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "Cost curves by UPC or supplier SKU, with observation gaps",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/inventory/history": {
+      "get": {
+        "description": "Newest ID first; before=next_cursor pages older events. Keep distributor, sku and days unchanged while paging. Unchanged successful samples have no event; last_observed distinguishes them from missing samples. Baselines cannot be interpreted as sales. Scope: catalog:read.",
+        "operationId": "inventory_history_v1_catalog_inventory_history_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sku",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Sku",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "distributor",
+            "required": false,
+            "schema": {
+              "default": "rsr",
+              "pattern": "^[a-z0-9_]{1,32}$",
+              "title": "Distributor",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryHistoryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "Sparse per-SKU quantity and cost observation history",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/inventory/signals": {
+      "get": {
+        "description": "Distributor/SKU observations, not retail sales or market demand. Only continuous, fresh samples qualify. Stockout needs 24 hours of coverage and 6 in-stock hours; cover <=7 days. Fast depletion: >=50% of post-restock stock within 72 hours. Cost decline: >=5% and >=$1 since the window/segment start. Unknown distributors return empty lists. Scope: catalog:read.",
+        "operationId": "inventory_signals_v1_catalog_inventory_signals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "distributor",
+            "required": false,
+            "schema": {
+              "default": "rsr",
+              "pattern": "^[a-z0-9_]{1,32}$",
+              "title": "Distributor",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 30,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventorySignalsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "Observed stockout risk, post-restock depletion, and cost declines",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/item/{upc}": {
+      "get": {
+        "description": "Single-product read with HTTP caching: the response carries a weak `ETag` derived from the item's highest offer change_seq and `Cache-Control: private, max-age=60`; send `If-None-Match` to get a free **304** while nothing changed. Scope: `catalog:read`.",
+        "operationId": "get_item_v1_catalog_item__upc__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "upc",
+            "required": true,
+            "schema": {
+              "title": "Upc",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "304": {
+            "description": "Not modified (If-None-Match matched)"
+          },
+          "404": {
+            "description": "Unknown UPC"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "One product with all its offers",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/offers": {
+      "get": {
+        "description": "Filter whitelist mirrors the POS `select_catalog` contract: department (repeatable), manufacturer, min_qty, max_cost, ffl_required, dropship_ready (⇒ not blocked + no vendor approval), search (description ILIKE), include_discontinued. `fields=sku` returns bare SKUs for bulk selection; `fields=full` returns full rows for cache rebuild / rules preview. Page with `cursor` = last sku of the previous page. Scope: `catalog:read`.",
+        "operationId": "get_offers_v1_catalog_offers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "distributor",
+            "required": true,
+            "schema": {
+              "title": "Distributor",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fields",
+            "required": false,
+            "schema": {
+              "default": "full",
+              "pattern": "^(full|sku)$",
+              "title": "Fields",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 2000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "department",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department"
+            }
+          },
+          {
+            "in": "query",
+            "name": "manufacturer",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Manufacturer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_qty",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Qty"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_cost",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Cost"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ffl_required",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ffl Required"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dropship_ready",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dropship Ready",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_discontinued",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Discontinued",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/OffersFullResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/OffersSkuResponse"
+                    }
+                  ],
+                  "title": "Response Get Offers V1 Catalog Offers Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "Filtered offer scan (keyset-paged)",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/products": {
+      "get": {
+        "description": "One row per product — a UPC, or `<distributor>:<sku>` for an offer with no UPC — with every live offer and this service's best_offer. Filters match OFFERS (a product is listed when one of its offers meets them all): `brand` (brand_key, repeatable), `product_class`, `distributor`, `department` (`<distributor>:<code>`), `min_cost` / `max_cost`, `in_stock`, `ffl_required`, `q` (UPC / SKU / mfg number / text), `include_discontinued`. `sort=key` pages by `cursor` (the full scan); `brand` / `cost` / `qty` page by `offset`. `count=true` adds the total. Scope: `catalog:read`.",
+        "operationId": "get_products_v1_catalog_products_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "brand",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Brand"
+            }
+          },
+          {
+            "in": "query",
+            "name": "product_class",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Product Class"
+            }
+          },
+          {
+            "in": "query",
+            "name": "distributor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Distributor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "department",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_cost",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Cost"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_cost",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Cost"
+            }
+          },
+          {
+            "in": "query",
+            "name": "in_stock",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "In Stock",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ffl_required",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ffl Required"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_discontinued",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Discontinued",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "key",
+              "pattern": "^(key|brand|cost|qty)$",
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Count",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "Products across every distributor (paged)",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/products/batch": {
+      "post": {
+        "description": "The listing sync's read: fresh offers from every distributor for the products it lists. A 13-digit UPC with a leading zero is read as its 12-digit UPC-A (reported in `keys`); unknown keys are absent. Scope: `catalog:read`.",
+        "operationId": "post_products_batch_v1_catalog_products_batch_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductsBatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductsBatchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "Products by key (≤200)",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/products/changes": {
+      "get": {
+        "description": "Like `/changes`, across every distributor and by product: each product whose offers changed — or that an offer left on a UPC change — appears once. The cursor holds one sequence number per distributor (each house commits in sequence order; the global sequence does not): omit `since` on the first call, then pass back `cursor` while `more`. `limit` is per distributor. Scope: `catalog:read`.",
+        "operationId": "get_product_changes_v1_catalog_products_changes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 500,
+              "title": "Since",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 5000,
+              "maximum": 5000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductChangesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "Change cursor — products changed since a sequence number",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/products/facets": {
+      "get": {
+        "description": "Brands (brand_key + the most common spelling), product classes and each distributor's departments, over live offers. `distributor` counts that house's offers only. Scope: `catalog:read`.",
+        "operationId": "get_product_facets_v1_catalog_products_facets_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "distributor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Distributor"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductFacetsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "Filter values with product counts",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/restrictions/{distributor}/{sku}": {
+      "get": {
+        "description": "Verbatim [municipality, state, territory_type, detail] entries from the distributor's restrictions feed; empty list when none. The POS keeps its own vocabulary/derivation (blocked states etc.) on top. Scope: `catalog:read`.",
+        "operationId": "get_restrictions_v1_catalog_restrictions__distributor___sku__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "distributor",
+            "required": true,
+            "schema": {
+              "title": "Distributor",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sku",
+            "required": true,
+            "schema": {
+              "title": "Sku",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestrictionsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "Ship-restriction entries for one SKU",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/rows": {
+      "post": {
+        "description": "Up to 200 SKUs per call; unknown SKUs are simply absent from the response. The POS thin client prefetches its sync batches here. Scope: `catalog:read`.",
+        "operationId": "post_rows_v1_catalog_rows_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RowsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RowsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "Batch full offer rows by SKU",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/catalog/search": {
+      "post": {
+        "description": "Typeahead over the distributor catalog. Hits are grouped by UPC (one product, N offers, best_offer = in-stock cheapest); offers with no UPC surface as standalone orphan hits. Deleted rows excluded unless `include_removed=true` (archive lookup — best_offer is null when every offer on a hit is Deleted). Pass `distributor` to scope results to one distributor_code; omitted searches every distributor. Scope: `catalog:read`.",
+        "operationId": "post_search_v1_catalog_search_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogSearchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "UPC-aggregated catalog search",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/ffl/search": {
+      "post": {
+        "description": "Two modes, by presence of `zip`:\n\n- **Geo** (`zip` given): dealers within `radius_miles` of the ZIP centroid, nearest first, `distance_miles` populated.\n- **Text** (`zip` omitted): match by `name` (ILIKE + trigram) and/or `license_number`, sorted by name, `distance_miles` = 0. At least one of zip / name / license_number is required.\n\n`license_number` matches on the licence's *stable identity* — segment 5 (the expiration code) is wildcarded, so stale or placeholder codes still resolve. Reads the monthly listing only: no live ATF call, no rate-limit spend, no real expiry dates (use verify for those). Scope: `ffl:read`.",
+        "operationId": "post_search_v1_ffl_search_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing/invalid HMAC auth"
+          },
+          "403": {
+            "description": "Missing ffl:read"
+          },
+          "404": {
+            "description": "zip not found in centroid table"
+          },
+          "422": {
+            "description": "No zip, name, or license_number given"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "Search the national FFL listing",
+        "tags": [
+          "ffl"
+        ]
+      }
+    },
+    "/v1/ffl/{license_number}": {
+      "get": {
+        "description": "Lookup by licence number on its stable identity (any expiration code resolves; exact match wins when several rows share the identity). Monthly-listing data plus mailing address; `expiration_date` is the 2-char code from the listing, NOT a date — verify returns the real date. Scope: `ffl:read`.",
+        "operationId": "get_ffl_v1_ffl__license_number__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "license_number",
+            "required": true,
+            "schema": {
+              "title": "License Number",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FflDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing/invalid HMAC auth"
+          },
+          "403": {
+            "description": "Missing ffl:read"
+          },
+          "404": {
+            "description": "No active licence with this identity"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "One licence from the national listing",
+        "tags": [
+          "ffl"
+        ]
+      }
+    },
+    "/v1/ffl/{license_number}/verify": {
+      "post": {
+        "description": "Cache-first verification against ATF's public EZ Check form, shared by every client of this service.\n\n- **Cache**: answers fresher than the TTL (default 24h) are served with `cached: true` and cost nothing. Cache lookup uses the stable licence identity. NotFound answers are cached too.\n- **Budget**: only real calls to ATF spend budget, and it is charged in two tiers — your tenant's hourly allowance (default 30/h) and a service-wide ceiling shared by all tenants (default 120/h). Either one exhausted → **429**, with the `detail` naming which tier (`tenant …` vs `service …`); retry next hour or accept the cached answer.\n- **`force: true`**: skip the cache read (still refreshes it) — the only way a cached licence spends budget.\n- Returns the real expiry date and a structured premise address (street/street2/city/state/zip) parsed server-side.\n- ATF unreachable or unparsable → **502**; fall back to your own cached copy.\n\nScope: `ffl:verify`.",
+        "operationId": "post_verify_v1_ffl__license_number__verify_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "license_number",
+            "required": true,
+            "schema": {
+              "title": "License Number",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/VerifyRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Req"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing/invalid HMAC auth"
+          },
+          "403": {
+            "description": "Missing ffl:verify"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "Tenant or service hourly ATF budget exhausted"
+          },
+          "502": {
+            "description": "ATF unreachable or response unparsable"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "Live ATF EZ Check verification",
+        "tags": [
+          "ffl"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.oldsteelarsenal.com"
+    }
+  ],
+  "tags": [
+    {
+      "description": "National FFL listing (~77k active licences, auto-refreshed 4×/month from ATF's eZ Check licensee download) and live ATF EZ Check verification.",
+      "name": "ffl"
+    },
+    {
+      "description": "Multi-distributor product catalog — UPC-aggregated products with per-distributor offers, RSR feeds auto-ingested every 15 min.",
+      "name": "catalog"
+    }
+  ]
+}

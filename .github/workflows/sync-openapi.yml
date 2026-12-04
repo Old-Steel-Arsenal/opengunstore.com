@@ -1,0 +1,34 @@
+name: Sync API reference
+
+# Daily: pull the live OpenAPI, keep only the public endpoints (scripts/sync-openapi.mjs),
+# and open a PR when api/openapi.json changed. A human merges it (merge = deploy), so a
+# new endpoint under a public prefix is never published unreviewed.
+on:
+  schedule:
+    - cron: "17 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node scripts/sync-openapi.mjs https://api.oldsteelarsenal.com/openapi.json
+      - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          branch: bot/openapi-sync
+          delete-branch: true
+          commit-message: Sync API reference
+          title: Sync API reference
+          body: |
+            The live OpenAPI changed. Filtered by `scripts/sync-openapi.mjs`
+            (only `/v1/ffl/*` and `/v1/catalog/*` minus `ops` and `attrs`).
+            Check the diff for anything that should not be public, then merge to publish.
+          add-paths: api/openapi.json
