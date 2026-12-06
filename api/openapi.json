@@ -86,6 +86,17 @@
             ],
             "description": "This service's ranking (in stock, then cheapest, then distributor priority). Which offer ships is the client's decision."
           },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductCategory"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until the product is classified (a new product, until the next classify run)."
+          },
           "content_locked": {
             "default": false,
             "title": "Content Locked",
@@ -117,6 +128,20 @@
             "title": "Ffl Required",
             "type": "boolean"
           },
+          "fits_platform": {
+            "description": "Platforms the part fits (AR-15, AR-10, AK, Glock, SIG P320, SIG P365, 1911, Ruger 10/22, Rem 700, Shotgun, Universal).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Fits Platform",
+            "type": "array"
+          },
+          "focus_keyword": {
+            "default": "",
+            "description": "Optimized focus keyword for on-page SEO checks; empty when none.",
+            "title": "Focus Keyword",
+            "type": "string"
+          },
           "image_url": {
             "title": "Image Url",
             "type": "string"
@@ -125,6 +150,16 @@
             "description": "The UPC, or `<distributor>:<sku>` for an offer with no UPC (an orphan is its own product).",
             "title": "Key",
             "type": "string"
+          },
+          "legal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductLegal"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "long_description": {
             "default": "",
@@ -135,6 +170,30 @@
           "manufacturer": {
             "title": "Manufacturer",
             "type": "string"
+          },
+          "map": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The product's one MAP (map_db): a manual or manufacturer record, else the lowest MAP > 0 among its current (not discontinued) offers, else a retailer reference; null with no current offer or no MAP at all. Each offer keeps its own `map`. Any change to the served value puts the product on /products/changes.",
+            "title": "Map"
+          },
+          "map_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where `map` comes from: `manual`, `manufacturer`, a distributor code (the higher-priority house on a tie), or `retailer:<ref>` (e.g. `retailer:primaryarms`); null with `map`.",
+            "title": "Map Source"
           },
           "meta_description": {
             "default": "",
@@ -163,6 +222,12 @@
                 "type": "null"
               }
             ]
+          },
+          "seo_title": {
+            "default": "",
+            "description": "Optimized search result title (the page <title>, distinct from the product title); empty when none.",
+            "title": "Seo Title",
+            "type": "string"
           },
           "short_description": {
             "default": "",
@@ -229,6 +294,7 @@
             "type": "integer"
           },
           "q": {
+            "maxLength": 200,
             "minLength": 1,
             "title": "Q",
             "type": "string"
@@ -254,6 +320,228 @@
           "results"
         ],
         "title": "CatalogSearchResponse",
+        "type": "object"
+      },
+      "CategoriesResponse": {
+        "properties": {
+          "categories": {
+            "description": "The active tree, nested (full read only; empty with `since`).",
+            "items": {
+              "$ref": "#/components/schemas/CategoryNode"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "cursor": {
+            "default": 0,
+            "description": "Pass back as `since`.",
+            "title": "Cursor",
+            "type": "integer"
+          },
+          "more": {
+            "default": false,
+            "description": "More changes past `limit` — call again with `cursor`.",
+            "title": "More",
+            "type": "boolean"
+          },
+          "nodes": {
+            "description": "Flat, parents before children. Full read: every node, inactive ones too. With `since`: the nodes changed after it (and their ancestors).",
+            "items": {
+              "$ref": "#/components/schemas/CategoryEntry"
+            },
+            "title": "Nodes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "categories"
+        ],
+        "title": "CategoriesResponse",
+        "type": "object"
+      },
+      "CategoryCrumb": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ],
+        "title": "CategoryCrumb",
+        "type": "object"
+      },
+      "CategoryEntry": {
+        "properties": {
+          "active": {
+            "description": "False = retired: hide it, never delete it.",
+            "title": "Active",
+            "type": "boolean"
+          },
+          "changed": {
+            "description": "True: this node changed after `since` (always true on a full read). False: an unchanged ancestor included so the page is self-contained.",
+            "title": "Changed",
+            "type": "boolean"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "menu": {
+            "description": "Shown in the store menu.",
+            "title": "Menu",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Display name; reads on its own (a store term takes it).",
+            "title": "Name",
+            "type": "string"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Parent slug; null for a root.",
+            "title": "Parent"
+          },
+          "path": {
+            "description": "Root first, the node last.",
+            "items": {
+              "$ref": "#/components/schemas/CategoryCrumb"
+            },
+            "title": "Path",
+            "type": "array"
+          },
+          "position": {
+            "description": "Order among siblings (ascending).",
+            "title": "Position",
+            "type": "integer"
+          },
+          "seq": {
+            "description": "Tree sequence number of the node's last change.",
+            "title": "Seq",
+            "type": "integer"
+          },
+          "slug": {
+            "description": "Stable id — never changes (a rename or a move keeps it).",
+            "title": "Slug",
+            "type": "string"
+          },
+          "store_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The store's existing product category slug to link this node to on first contact (editable data; null = none — match by name under the parent).",
+            "title": "Store Hint"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "parent",
+          "level",
+          "position",
+          "active",
+          "menu",
+          "store_hint",
+          "path",
+          "seq",
+          "changed"
+        ],
+        "title": "CategoryEntry",
+        "type": "object"
+      },
+      "CategoryFacet": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent"
+          },
+          "products": {
+            "description": "Products in the node's whole subtree.",
+            "title": "Products",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "parent",
+          "level",
+          "products"
+        ],
+        "title": "CategoryFacet",
+        "type": "object"
+      },
+      "CategoryNode": {
+        "properties": {
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryNode"
+            },
+            "title": "Children",
+            "type": "array"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "menu": {
+            "description": "Shown in the store menu (L3 landing pages, Ammunition and Services are not).",
+            "title": "Menu",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "level",
+          "menu"
+        ],
+        "title": "CategoryNode",
         "type": "object"
       },
       "ChangesResponse": {
@@ -1331,7 +1619,7 @@
                 "type": "null"
               }
             ],
-            "description": "The offer the merge rule would buy from right now: in-stock first, then lowest cost, ties to the lower content_priority distributor (rsr wins), then sku. None only when the product has no offers at all."
+            "description": "The offer the merge rule would buy from right now: in-stock first, then lowest cost, ties to the lower content_priority distributor (rsr wins), then sku. Deleted offers and the offers of a distributor whose stock feed is stale never qualify: null when every offer is one of those."
           },
           "offers": {
             "items": {
@@ -1356,6 +1644,18 @@
           "caliber": {
             "title": "Caliber",
             "type": "string"
+          },
+          "case_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "rsr only (null for every other distributor): the price PER UNIT (per box, per RSR unit of measure) when a full case is bought — not the case total; the case total is case_cost × units_per_case. Null when RSR gives none (many items) or 0. Refreshed daily from RSR's Direct Connect API, so it can lag `cost` by up to a day; null until that lane is configured.",
+            "title": "Case Cost"
           },
           "cost": {
             "title": "Cost",
@@ -1424,7 +1724,7 @@
             "type": "number"
           },
           "product_class": {
-            "description": "Handgun / Long Gun / Other Firearm / Ammunition / Accessory, from this distributor's own department code — the one class table; a client keeps none of its own.",
+            "description": "Handgun / Long Gun / Other Firearm / NFA / Gun Parts / Ammunition / Accessory — what the product is. Once the product is classified it is derived from the master category and legal fields and is the same on every offer of the product; until then it is this distributor's own department rule. A compatibility value: new clients read the product's `category` and `legal`. The one class table; a client keeps none of its own.",
             "title": "Product Class",
             "type": "string"
           },
@@ -1456,6 +1756,11 @@
             "title": "Status Flag",
             "type": "string"
           },
+          "units_per_case": {
+            "description": "rsr only (0 for every other distributor): RSR units of measure in a manufacturer case. 0 = not sold as a case; read case_cost only when this is > 0.",
+            "title": "Units Per Case",
+            "type": "integer"
+          },
           "upc": {
             "anyOf": [
               {
@@ -1484,6 +1789,8 @@
           "model",
           "department",
           "cost",
+          "case_cost",
+          "units_per_case",
           "map",
           "msrp",
           "qty",
@@ -1510,6 +1817,18 @@
       },
       "OfferOut": {
         "properties": {
+          "case_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "rsr only (null for every other distributor): the price PER UNIT (per box, per RSR unit of measure) when a full case is bought — not the case total; the case total is case_cost × units_per_case. Null when RSR gives none (many items) or 0. Refreshed daily from RSR's Direct Connect API, so it can lag `cost` by up to a day; null until that lane is configured.",
+            "title": "Case Cost"
+          },
           "cost": {
             "title": "Cost",
             "type": "number"
@@ -1555,7 +1874,7 @@
             "type": "number"
           },
           "product_class": {
-            "description": "Handgun / Long Gun / Other Firearm / Ammunition / Accessory, from this distributor's own department code — the one class table; a client keeps none of its own.",
+            "description": "Handgun / Long Gun / Other Firearm / NFA / Gun Parts / Ammunition / Accessory — what the product is. Once the product is classified it is derived from the master category and legal fields and is the same on every offer of the product; until then it is this distributor's own department rule. A compatibility value: new clients read the product's `category` and `legal`. The one class table; a client keeps none of its own.",
             "title": "Product Class",
             "type": "string"
           },
@@ -1574,6 +1893,11 @@
           "status_flag": {
             "title": "Status Flag",
             "type": "string"
+          },
+          "units_per_case": {
+            "description": "rsr only (0 for every other distributor): RSR units of measure in a manufacturer case. 0 = not sold as a case; read case_cost only when this is > 0.",
+            "title": "Units Per Case",
+            "type": "integer"
           },
           "upc": {
             "anyOf": [
@@ -1599,6 +1923,8 @@
           "model",
           "department",
           "cost",
+          "case_cost",
+          "units_per_case",
           "map",
           "msrp",
           "qty",
@@ -1690,6 +2016,34 @@
         "title": "OriginalCopy",
         "type": "object"
       },
+      "ProductCategory": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "path": {
+            "description": "Root first, the node last.",
+            "items": {
+              "$ref": "#/components/schemas/CategoryCrumb"
+            },
+            "title": "Path",
+            "type": "array"
+          },
+          "slug": {
+            "description": "The product's node in the category tree (`/v1/catalog/categories`); slugs are stable ids.",
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "path"
+        ],
+        "title": "ProductCategory",
+        "type": "object"
+      },
       "ProductChangesResponse": {
         "properties": {
           "cursor": {
@@ -1771,6 +2125,14 @@
             "title": "Brands",
             "type": "array"
           },
+          "categories": {
+            "description": "Tree order; nodes with no classified product are absent.",
+            "items": {
+              "$ref": "#/components/schemas/CategoryFacet"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
           "classes": {
             "items": {
               "$ref": "#/components/schemas/ProductFacet"
@@ -1783,6 +2145,13 @@
               "$ref": "#/components/schemas/ProductFacet"
             },
             "title": "Departments",
+            "type": "array"
+          },
+          "platforms": {
+            "items": {
+              "$ref": "#/components/schemas/ProductFacet"
+            },
+            "title": "Platforms",
             "type": "array"
           }
         },
@@ -1805,7 +2174,7 @@
                 "type": "null"
               }
             ],
-            "description": "The offer the merge rule would buy from right now. Deleted offers never qualify, so this is null only for hits that exist purely of Deleted rows — reachable only with include_removed=true; the default population always has one."
+            "description": "The offer the merge rule would buy from right now. Deleted offers never qualify, and neither do the offers of a distributor whose stock feed is stale (stale-guarded houses, e.g. lipseys): null when every offer on the hit is one of those — also in the default population."
           },
           "description": {
             "title": "Description",
@@ -1858,6 +2227,39 @@
         "title": "ProductHit",
         "type": "object"
       },
+      "ProductLegal": {
+        "properties": {
+          "is_antique": {
+            "title": "Is Antique",
+            "type": "boolean"
+          },
+          "is_firearm": {
+            "description": "Legally a firearm (FFL checkout, bound book, serial). Not the shipping lane — that stays `ffl_required`.",
+            "title": "Is Firearm",
+            "type": "boolean"
+          },
+          "nfa_type": {
+            "enum": [
+              "none",
+              "suppressor",
+              "SBR",
+              "SBS",
+              "AOW",
+              "MG",
+              "DD"
+            ],
+            "title": "Nfa Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "is_firearm",
+          "nfa_type",
+          "is_antique"
+        ],
+        "title": "ProductLegal",
+        "type": "object"
+      },
       "ProductOffer": {
         "properties": {
           "brand_key": {
@@ -1868,6 +2270,18 @@
           "caliber": {
             "title": "Caliber",
             "type": "string"
+          },
+          "case_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "rsr only (null for every other distributor): the price PER UNIT (per box, per RSR unit of measure) when a full case is bought — not the case total; the case total is case_cost × units_per_case. Null when RSR gives none (many items) or 0. Refreshed daily from RSR's Direct Connect API, so it can lag `cost` by up to a day; null until that lane is configured.",
+            "title": "Case Cost"
           },
           "cost": {
             "title": "Cost",
@@ -1936,7 +2350,7 @@
             "type": "number"
           },
           "product_class": {
-            "description": "Handgun / Long Gun / Other Firearm / Ammunition / Accessory, from this distributor's own department code — the one class table; a client keeps none of its own.",
+            "description": "Handgun / Long Gun / Other Firearm / NFA / Gun Parts / Ammunition / Accessory — what the product is. Once the product is classified it is derived from the master category and legal fields and is the same on every offer of the product; until then it is this distributor's own department rule. A compatibility value: new clients read the product's `category` and `legal`. The one class table; a client keeps none of its own.",
             "title": "Product Class",
             "type": "string"
           },
@@ -1984,6 +2398,11 @@
             "title": "Status Flag",
             "type": "string"
           },
+          "units_per_case": {
+            "description": "rsr only (0 for every other distributor): RSR units of measure in a manufacturer case. 0 = not sold as a case; read case_cost only when this is > 0.",
+            "title": "Units Per Case",
+            "type": "integer"
+          },
           "upc": {
             "anyOf": [
               {
@@ -2012,6 +2431,8 @@
           "model",
           "department",
           "cost",
+          "case_cost",
+          "units_per_case",
           "map",
           "msrp",
           "qty",
@@ -2040,6 +2461,17 @@
       },
       "ProductOut": {
         "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductCategory"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until the product is classified (a new product, until the next classify run)."
+          },
           "content_locked": {
             "title": "Content Locked",
             "type": "boolean"
@@ -2063,9 +2495,33 @@
             "title": "Ffl Required",
             "type": "boolean"
           },
+          "fits_platform": {
+            "description": "Platforms the part fits (AR-15, AR-10, AK, Glock, SIG P320, SIG P365, 1911, Ruger 10/22, Rem 700, Shotgun, Universal).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Fits Platform",
+            "type": "array"
+          },
+          "focus_keyword": {
+            "default": "",
+            "description": "Optimized focus keyword for on-page SEO checks; empty when none.",
+            "title": "Focus Keyword",
+            "type": "string"
+          },
           "image_url": {
             "title": "Image Url",
             "type": "string"
+          },
+          "legal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductLegal"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "long_description": {
             "default": "",
@@ -2097,6 +2553,12 @@
                 "type": "null"
               }
             ]
+          },
+          "seo_title": {
+            "default": "",
+            "description": "Optimized search result title (the page <title>, distinct from the product title); empty when none.",
+            "title": "Seo Title",
+            "type": "string"
           },
           "short_description": {
             "default": "",
@@ -2297,6 +2759,7 @@
           "name": {
             "anyOf": [
               {
+                "maxLength": 100,
                 "type": "string"
               },
               {
@@ -2615,6 +3078,124 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/catalog/categories": {
+      "get": {
+        "description": "Full read (no `since`): `categories` = the active tree nested, root first, siblings in menu order (a product's `category.slug` is one of these); `nodes` = every node flat (inactive too) with `store_hint`, `path` and `seq`; `cursor` = the tree's latest sequence number. `?since=<cursor>`: only the nodes created, renamed, re-sorted, moved, (de)activated or re-hinted after it — each once, in its current state, oldest change first, plus their unchanged ancestors (`changed: false`) — and a new `cursor`; while `more`, call again at once. Nodes are never deleted. Scope: `catalog:read`.",
+        "operationId": "get_categories_v1_catalog_categories_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 1000,
+              "maximum": 5000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-client-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ClientId": [],
+            "Signature": [],
+            "Timestamp": []
+          }
+        ],
+        "summary": "The category tree, and its change feed",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
     "/v1/catalog/changes": {
       "get": {
         "description": "Every real offer change (content, qty, discontinued) bumps a global sequence. Pass the last cursor you saw (0 on first call); you get the changed SKUs and a new cursor. Cursors never expire. This is the POS 15-min listing sync driver. Scope: `catalog:read`.",
@@ -3266,7 +3847,7 @@
     },
     "/v1/catalog/item/{upc}": {
       "get": {
-        "description": "Single-product read with HTTP caching: the response carries a weak `ETag` derived from the item's highest offer change_seq and `Cache-Control: private, max-age=60`; send `If-None-Match` to get a free **304** while nothing changed. Scope: `catalog:read`.",
+        "description": "Single-product read with HTTP caching: the response carries a weak `ETag` derived from the item's highest offer change_seq, its offer count and `Cache-Control: private, max-age=60`; send `If-None-Match` to get a free **304** while nothing changed. A 13-digit UPC with a leading zero is read as its 12-digit UPC-A. Scope: `catalog:read`.",
         "operationId": "get_item_v1_catalog_item__upc__get",
         "parameters": [
           {
@@ -3521,6 +4102,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 100,
                   "type": "string"
                 },
                 {
@@ -3634,7 +4216,7 @@
     },
     "/v1/catalog/products": {
       "get": {
-        "description": "One row per product — a UPC, or `<distributor>:<sku>` for an offer with no UPC — with every live offer and this service's best_offer. Filters match OFFERS (a product is listed when one of its offers meets them all): `brand` (brand_key, repeatable), `product_class`, `distributor`, `department` (`<distributor>:<code>`), `min_cost` / `max_cost`, `in_stock`, `ffl_required`, `q` (UPC / SKU / mfg number / text), `include_discontinued`. `sort=key` pages by `cursor` (the full scan); `brand` / `cost` / `qty` page by `offset`. `count=true` adds the total. Scope: `catalog:read`.",
+        "description": "One row per product — a UPC, or `<distributor>:<sku>` for an offer with no UPC — with every live offer and this service's best_offer. Filters match OFFERS (a product is listed when one of its offers meets them all): `brand` (brand_key, repeatable), `product_class` (Handgun / Long Gun / Other Firearm / NFA / Gun Parts / Ammunition / Accessory), `distributor`, `department` (`<distributor>:<code>`), `min_cost` / `max_cost`, `in_stock`, `ffl_required`, `q` (UPC / SKU / mfg number / text), `include_discontinued`, `category` (a node slug: its whole subtree, repeatable), `platform` (fits_platform, repeatable). `sort=key` pages by `cursor` (the full scan); `brand` / `cost` / `qty` page by `offset`. `count=true` adds the total. Scope: `catalog:read`.",
         "operationId": "get_products_v1_catalog_products_get",
         "parameters": [
           {
@@ -3796,6 +4378,44 @@
               "default": false,
               "title": "Include Discontinued",
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "platform",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Platform"
             }
           },
           {
@@ -4156,7 +4776,7 @@
     },
     "/v1/catalog/products/facets": {
       "get": {
-        "description": "Brands (brand_key + the most common spelling), product classes and each distributor's departments, over live offers. `distributor` counts that house's offers only. Scope: `catalog:read`.",
+        "description": "Brands (brand_key + the most common spelling), product classes, each distributor's departments, category-tree nodes (a node counts its subtree) and fits_platform values, over live offers. `distributor` counts that house's offers only. Scope: `catalog:read`.",
         "operationId": "get_product_facets_v1_catalog_products_facets_get",
         "parameters": [
           {
@@ -4468,7 +5088,7 @@
     },
     "/v1/catalog/search": {
       "post": {
-        "description": "Typeahead over the distributor catalog. Hits are grouped by UPC (one product, N offers, best_offer = in-stock cheapest); offers with no UPC surface as standalone orphan hits. Deleted rows excluded unless `include_removed=true` (archive lookup — best_offer is null when every offer on a hit is Deleted). Pass `distributor` to scope results to one distributor_code; omitted searches every distributor. Scope: `catalog:read`.",
+        "description": "Typeahead over the distributor catalog. Hits are grouped by UPC (one product, N offers, best_offer = in-stock cheapest); offers with no UPC surface as standalone orphan hits. Deleted rows excluded unless `include_removed=true` (archive lookup). best_offer is null when every offer on a hit is Deleted or from a distributor whose stock feed is stale. Pass `distributor` to scope results to one distributor_code; omitted searches every distributor. Scope: `catalog:read`.",
         "operationId": "post_search_v1_catalog_search_post",
         "parameters": [
           {
@@ -4775,7 +5395,7 @@
     },
     "/v1/ffl/{license_number}/verify": {
       "post": {
-        "description": "Cache-first verification against ATF's public EZ Check form, shared by every client of this service.\n\n- **Cache**: answers fresher than the TTL (default 24h) are served with `cached: true` and cost nothing. Cache lookup uses the stable licence identity. NotFound answers are cached too.\n- **Budget**: only real calls to ATF spend budget, and it is charged in two tiers — your tenant's hourly allowance (default 30/h) and a service-wide ceiling shared by all tenants (default 120/h). Either one exhausted → **429**, with the `detail` naming which tier (`tenant …` vs `service …`); retry next hour or accept the cached answer.\n- **`force: true`**: skip the cache read (still refreshes it) — the only way a cached licence spends budget.\n- Returns the real expiry date and a structured premise address (street/street2/city/state/zip) parsed server-side.\n- ATF unreachable or unparsable → **502**; fall back to your own cached copy.\n\nScope: `ffl:verify`.",
+        "description": "Cache-first verification against ATF's public EZ Check form, shared by every client of this service.\n\n- **Cache**: answers fresher than the TTL (default 24h) are served with `cached: true` and cost nothing. Cache lookup uses the stable licence identity. NotFound answers are cached too.\n- **Budget**: only real calls to ATF spend budget, and it is charged in two tiers — your tenant's hourly allowance (default 30/h) and a service-wide ceiling shared by all tenants (default 120/h). Either one exhausted → **429**, with the `detail` naming which tier (`tenant …` vs `service …`); retry next hour or accept the cached answer.\n- **`force: true`**: skip the cache read (still refreshes it) — the only way a cached licence spends budget.\n- Returns the real expiry date and a structured premise address (street/street2/city/state/zip) parsed server-side.\n- ATF looks a licence up by region, district and sequence only. A number whose county or type segment differs from the licence ATF returns is `found: false` / `NotFound`. The expiration code (segment 5) is not compared, and `ffl_number` in the answer is always the number you sent.\n- Not a well-formed FFL number (`R-DD-CCC-TT-XX-SSSSS`) → **422**; nothing is sent to ATF and no budget is spent.\n- ATF unreachable or unparsable → **502**; fall back to your own cached copy.\n\nScope: `ffl:verify`.",
         "operationId": "post_verify_v1_ffl__license_number__verify_post",
         "parameters": [
           {
@@ -4871,14 +5491,7 @@
             "description": "Missing ffl:verify"
           },
           "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
+            "description": "Not a well-formed FFL number"
           },
           "429": {
             "description": "Tenant or service hourly ATF budget exhausted"
