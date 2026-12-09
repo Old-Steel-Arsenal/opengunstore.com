@@ -1,6 +1,6 @@
 ATF FFL licensee data and a multi-distributor firearms catalog over JSON/HTTPS.
 
-**Base URL:** `https://api.oldsteelarsenal.com`
+**Base URL:** `https://api.opengunstore.com`
 
 # Getting started
 
@@ -42,7 +42,7 @@ When we rotate your secret, the previous one keeps working for 24 hours.
 ```python
 import hashlib, hmac, json, time, urllib.request
 
-BASE, CID, SECRET = "https://api.oldsteelarsenal.com", "my-client", "…"
+BASE, CID, SECRET = "https://api.opengunstore.com", "my-client", "…"
 
 def call(method: str, path: str, payload: dict | None = None):
     body = b"" if payload is None else json.dumps(payload).encode()
@@ -63,7 +63,7 @@ call("POST", "/v1/ffl/search", {"zip": "76648", "radius_miles": 25})
 ```js
 import { createHmac } from 'node:crypto'
 
-const BASE = 'https://api.oldsteelarsenal.com', CID = 'my-client', SECRET = '…'
+const BASE = 'https://api.opengunstore.com', CID = 'my-client', SECRET = '…'
 
 export async function call(method, path, payload) {
   const body = payload === undefined ? '' : JSON.stringify(payload)

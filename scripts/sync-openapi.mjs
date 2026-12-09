@@ -6,7 +6,7 @@
 // a PR on change.
 import { readFileSync, writeFileSync } from 'node:fs'
 
-const src = process.argv[2] ?? 'https://api.oldsteelarsenal.com/openapi.json'
+const src = process.argv[2] ?? 'https://api.opengunstore.com/openapi.json'
 const raw = /^https?:\/\//.test(src) ? await (await fetch(src)).text() : readFileSync(src, 'utf8')
 const PUBLIC = [/^\/v1\/ffl\//, /^\/v1\/catalog\/(?!ops\/|attrs)/]
 
@@ -37,7 +37,7 @@ spec.info = {
   contact: { name: 'OpenGunstore', url: 'https://opengunstore.com/' },
   description: readFileSync(new URL('./api-intro.md', import.meta.url), 'utf8'),
 }
-spec.servers = [{ url: 'https://api.oldsteelarsenal.com' }]
+spec.servers = [{ url: 'https://api.opengunstore.com' }]
 
 // Sorted keys: the committed file and the live endpoint serialize in different
 // orders, and the daily sync must only open a PR on a real change.
